@@ -5,12 +5,23 @@ import gsap from 'gsap';
 import { usePageMotion, useReducedMotion } from '../src/components/Motion';
 import { mediaListeners, setMotion } from './setup';
 
-function MotionProbe({ artwork = true, attached = true, identity = 'home', photos = false }) {
+function MotionProbe({
+  artwork = true,
+  attached = true,
+  identity = 'home',
+  photos = false,
+  journey = false,
+}) {
   const scope = useRef(null);
   usePageMotion(scope, identity);
   return (
     <div ref={attached ? scope : undefined}>
       <p data-reveal>Content</p>
+      {journey && (
+        <div>
+          <span data-journey-line />
+        </div>
+      )}
       {artwork && <div className="hero-visual">Art</div>}
       {photos && (
         <>
@@ -123,4 +134,20 @@ it('reinitializes photos on route changes and responds to motion preference chan
   expect(gsap.fromTo).toHaveBeenCalledTimes(9);
   view.unmount();
   expect(mediaListeners.size).toBe(0);
+});
+
+it('animates the journey line with scroll and leaves it static for reduced motion', () => {
+  setMotion(false);
+  gsap.fromTo.mockClear();
+  const view = render(<MotionProbe artwork={false} journey />);
+  expect(gsap.fromTo).toHaveBeenCalledWith(
+    view.container.querySelector('[data-journey-line]'),
+    { scaleY: 0 },
+    expect.objectContaining({ scaleY: 1, scrollTrigger: expect.objectContaining({ scrub: 0.6 }) }),
+  );
+  view.unmount();
+  setMotion(true);
+  gsap.fromTo.mockClear();
+  render(<MotionProbe artwork={false} journey />);
+  expect(gsap.fromTo).not.toHaveBeenCalled();
 });

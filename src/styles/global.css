@@ -1977,3 +1977,181 @@ select option {
     min-height: 0;
   }
 }
+
+/* A single thread connects the four chapters as the visitor scrolls. */
+.journey-steps {
+  position: relative;
+  --journey-accent: var(--navy);
+}
+:root[data-theme='dark'] .journey-steps {
+  --journey-accent: var(--mint);
+}
+.journey-line {
+  position: absolute;
+  left: calc(55% + 0.4vw);
+  top: 8%;
+  bottom: 8%;
+  width: 2px;
+  background: var(--line);
+  pointer-events: none;
+}
+.journey-line > span {
+  display: block;
+  height: 100%;
+  background: var(--journey-accent);
+  transform-origin: top;
+}
+.journey-step {
+  position: relative;
+}
+.journey-node {
+  position: absolute;
+  left: calc(55% + 0.4vw);
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--journey-accent);
+  transform: translate(-43%, -50%);
+  box-shadow: 0 0 0 1px var(--journey-accent);
+}
+.journey-details {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+}
+.journey-details summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.journey-details summary::-webkit-details-marker {
+  display: none;
+}
+.journey-details summary span {
+  font-size: 23px;
+  color: var(--journey-accent);
+  transition: transform 0.2s;
+}
+.journey-details[open] summary span {
+  transform: rotate(45deg);
+}
+.journey-details p {
+  padding: 0 0 18px;
+  font-size: 14px;
+}
+.region-map > svg.map-connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 1;
+  pointer-events: none;
+}
+.map-connections path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.map-connections-base {
+  stroke: #a8d4c1;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.map-connections-light {
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-dasharray: 10 145;
+  animation: map-travel 6s linear infinite;
+}
+@keyframes map-travel {
+  to {
+    stroke-dashoffset: -155;
+  }
+}
+.map-selection {
+  padding: 0;
+  display: block;
+  overflow: hidden;
+}
+.map-selection:has(> p) {
+  padding: 18px 20px;
+  display: flex;
+}
+.map-selection-photo {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+}
+.map-selection-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.map-selection-photo span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 5px 9px;
+  font-size: 10px;
+  color: white;
+  background: #073d72;
+}
+.map-selection-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 18px 20px 22px;
+  color: white;
+}
+.map-selection-content > strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    500 26px/1.2 'Outfit',
+    sans-serif;
+}
+.map-selection-content > span:not(.eyebrow) {
+  color: #e3f1ed;
+  font-size: 12px;
+}
+.map-selection-content .country-flag {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 760px) {
+  .journey-line {
+    left: 6px;
+    top: 0;
+    bottom: 0;
+  }
+  .journey-step {
+    padding-left: 28px;
+  }
+  .journey-node {
+    left: 0;
+    top: 14px;
+    transform: none;
+  }
+  .map-selection-photo {
+    height: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-line > span {
+    transform: none !important;
+  }
+  .map-connections-light {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.45;
+  }
+}

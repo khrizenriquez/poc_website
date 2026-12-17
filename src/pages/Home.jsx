@@ -13,7 +13,8 @@ const nationalLinks = [
 ];
 const journey = [
   ['origin', 'quality-care.jpg'],
-  ['network', 'distribution-center.jpg'],
+  ['storage', 'distribution-center.jpg'],
+  ['network', 'logistics-person.jpg'],
   ['people', 'people-team.jpg'],
 ];
 const images = ['logistics-person.jpg', 'distribution-center.jpg', 'people-team.jpg'];
@@ -141,8 +142,12 @@ export default function Home({ language, country }) {
             <p>{t('experience.journeyIntro')}</p>
           </div>
           <div className="journey-steps">
+            <div className="journey-line" aria-hidden="true">
+              <span data-journey-line />
+            </div>
             {journey.map(([step, image]) => (
               <article className="journey-step" key={step}>
+                <span className="journey-node" aria-hidden="true" />
                 <div className="journey-image" data-parallax>
                   <img src={asset(image)} alt={t('editorial.galleryCaption')} loading="lazy" />
                 </div>
@@ -150,6 +155,12 @@ export default function Home({ language, country }) {
                   <span className="eyebrow">{t(`experience.${step}`)}</span>
                   <h3>{t(`experience.${step}Title`)}</h3>
                   <p>{t(`experience.${step}Text`)}</p>
+                  <details className="journey-details">
+                    <summary>
+                      {t('experience.journeyMore')} <span aria-hidden="true">+</span>
+                    </summary>
+                    <p>{t(`experience.${step}Detail`)}</p>
+                  </details>
                 </div>
               </article>
             ))}

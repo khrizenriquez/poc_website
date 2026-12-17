@@ -17,6 +17,16 @@ describe.each([
     const card = screen.getByRole('link', { name: visitLabel });
     expect(card).toHaveAttribute('href', `/${language}/panama/`);
     expect(card.parentElement).toHaveTextContent(city);
+    expect(
+      screen.getByText(
+        language === 'es'
+          ? 'Imagen de Guatemala · referencia regional'
+          : 'Guatemala image · regional reference',
+      ),
+    ).toBeVisible();
+    expect(
+      card.closest('.map-selection').querySelector('img[src$="/flags/pa.svg"]'),
+    ).toBeInTheDocument();
     fireEvent.mouseEnter(screen.getByRole('button', { name: /Guatemala.*mapa|Guatemala.*map/i }));
     expect(map).toHaveAttribute('aria-pressed', 'false');
     await user.click(map);
@@ -53,10 +63,18 @@ it.each([
   ).toBeInTheDocument();
 });
 
-it('shows an illustrative three-step journey and locally sourced images', () => {
+it('shows an illustrative four-step journey with expandable details and local images', async () => {
   renderPage('/es/');
   const journey = screen.getByRole('region', { name: 'Cada conexión acerca la salud.' });
-  expect(within(journey).getAllByRole('heading', { level: 3 })).toHaveLength(3);
-  expect(within(journey).getAllByRole('img')).toHaveLength(3);
+  expect(within(journey).getAllByRole('heading', { level: 3 })).toHaveLength(4);
+  expect(within(journey).getAllByRole('img')).toHaveLength(4);
+  const sections = within(journey).getAllByText('Conocer esta etapa');
+  const panel = sections[1].closest('details');
+  expect(panel).not.toHaveAttribute('open');
+  await userEvent.click(sections[1]);
+  expect(panel).toHaveAttribute('open');
+  expect(within(panel).getByText(/preparación de productos/)).toBeVisible();
+  await userEvent.click(sections[1]);
+  expect(panel).not.toHaveAttribute('open');
   expect(within(journey).getByText(/Recorrido e imágenes de muestra/)).toBeInTheDocument();
 });

@@ -54,6 +54,22 @@ export function usePageMotion(scope, identity) {
           },
         );
       });
+      const journeyLine = scope.current.querySelector('[data-journey-line]');
+      if (journeyLine)
+        gsap.fromTo(
+          journeyLine,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: journeyLine.parentElement,
+              start: 'top center',
+              end: 'bottom center',
+              scrub: 0.6,
+            },
+          },
+        );
       const artwork = scope.current.querySelector('.hero-visual');
       if (artwork)
         gsap.to(artwork, {
