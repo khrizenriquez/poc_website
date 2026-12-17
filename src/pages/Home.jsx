@@ -5,6 +5,17 @@ import Region from '../components/Region';
 import { Arrow } from '../components/Icons';
 import { articles, services } from '../data/site';
 import { asset, routePath } from '../lib/navigation';
+const nationalLinks = [
+  ['productos', 'catalog'],
+  ['pedidos', 'orders'],
+  ['consultas', 'inquiries'],
+  ['contacto', 'contact'],
+];
+const journey = [
+  ['origin', 'quality-care.jpg'],
+  ['network', 'distribution-center.jpg'],
+  ['people', 'people-team.jpg'],
+];
 const images = ['logistics-person.jpg', 'distribution-center.jpg', 'people-team.jpg'];
 export default function Home({ language, country }) {
   const { t } = useTranslation();
@@ -14,7 +25,13 @@ export default function Home({ language, country }) {
         <div className="hero-copy">
           <span className="eyebrow">
             <span className="status-dot" />
-            {t(country ? 'hero.localEyebrow' : 'hero.eyebrow')}
+            {t(
+              country?.code === 'GT'
+                ? 'experience.guatemalaEyebrow'
+                : country
+                  ? 'hero.localEyebrow'
+                  : 'hero.eyebrow',
+            )}
           </span>
           <h1>
             {t(country ? 'hero.localTitle' : 'hero.line1')}
@@ -23,8 +40,10 @@ export default function Home({ language, country }) {
           </h1>
           <p>
             {country
-              ? t('hero.localDescription', { country: t(`countries.${country.code}.name`) })
-              : t('hero.description')}
+              ? country.code === 'GT'
+                ? t('experience.guatemalaDescription')
+                : t('hero.localDescription', { country: t(`countries.${country.code}.name`) })
+              : t('experience.heroDescription')}
           </p>
           <Link
             className="button button-dark"
@@ -41,7 +60,7 @@ export default function Home({ language, country }) {
         {country ? (
           <div className="country-hero-photo" data-parallax>
             <img
-              src={asset('logistics-person.jpg')}
+              src={asset(country.code === 'GT' ? 'quality-care.jpg' : 'logistics-person.jpg')}
               alt={t('editorial.galleryCaption')}
               fetchPriority="high"
             />
@@ -61,13 +80,39 @@ export default function Home({ language, country }) {
           <span>{country ? t('hero.localNote') : t('hero.coordinates')}</span>
         </div>
       </section>
+      {country && (
+        <section
+          className="national-services section-wrap"
+          aria-labelledby="national-services-title"
+        >
+          <div className="national-services-heading" data-reveal>
+            <span className="eyebrow">
+              {t('experience.serviceLabel', { country: t(`countries.${country.code}.name`) })}
+            </span>
+            <h2 id="national-services-title">{t('experience.serviceTitle')}</h2>
+            <p>{t('experience.serviceIntro')}</p>
+          </div>
+          <div className="national-service-grid">
+            {nationalLinks.map(([page, key], index) => (
+              <Link className="national-service" key={page} to={routePath(language, country, page)}>
+                <span className="national-service-number">0{index + 1}</span>
+                <span>
+                  <strong>{t(`experience.${key}`)}</strong>
+                  <small>{t(`experience.${key}Text`)}</small>
+                </span>
+                <Arrow diagonal />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <section className="intro-section section-wrap" data-reveal>
         <div>
           <span className="eyebrow">{t('home.introLabel')}</span>
-          <h2>{t('home.introTitle')}</h2>
+          <h2>{t(country?.code === 'GT' ? 'experience.guatemalaIntro' : 'home.introTitle')}</h2>
         </div>
         <div className="intro-body">
-          <p>{t('home.introText')}</p>
+          <p>{t(country?.code === 'GT' ? 'experience.guatemalaText' : 'home.introText')}</p>
           <Link
             className="text-link"
             to={routePath(language, country, country ? 'quienes-somos' : 'nosotros')}
@@ -88,6 +133,30 @@ export default function Home({ language, country }) {
           <span>{t('editorial.galleryCaption')}</span>
         </figcaption>
       </figure>
+      {!country && (
+        <section className="journey section-wrap" aria-labelledby="journey-title">
+          <div className="journey-heading" data-reveal>
+            <span className="eyebrow">{t('experience.journeyLabel')}</span>
+            <h2 id="journey-title">{t('experience.journeyTitle')}</h2>
+            <p>{t('experience.journeyIntro')}</p>
+          </div>
+          <div className="journey-steps">
+            {journey.map(([step, image]) => (
+              <article className="journey-step" key={step}>
+                <div className="journey-image" data-parallax>
+                  <img src={asset(image)} alt={t('editorial.galleryCaption')} loading="lazy" />
+                </div>
+                <div className="journey-copy" data-reveal>
+                  <span className="eyebrow">{t(`experience.${step}`)}</span>
+                  <h3>{t(`experience.${step}Title`)}</h3>
+                  <p>{t(`experience.${step}Text`)}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="journey-reference">{t('experience.reference')}</p>
+        </section>
+      )}
       <section className="services-section section-wrap">
         <div className="section-heading" data-reveal>
           <span className="eyebrow">{t('home.servicesLabel')}</span>

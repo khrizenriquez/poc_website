@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { countries } from '../data/site';
@@ -5,6 +6,7 @@ import { routePath } from '../lib/navigation';
 import { Arrow } from './Icons';
 export default function Region({ language }) {
   const { t } = useTranslation();
+  const [selected, setSelected] = useState(null);
   return (
     <div className="region-layout">
       <div className="region-map">
@@ -25,16 +27,22 @@ export default function Region({ language }) {
           />
         </svg>
         {countries.map((country) => (
-          <Link
-            className="map-point"
+          <button
+            type="button"
+            className={`map-point ${selected?.code === country.code ? 'is-selected' : ''}`}
             key={country.code}
             style={{ left: `${country.x}%`, top: `${country.y}%` }}
-            to={routePath(language, country)}
-            aria-label={t('region.visit', { country: t(`countries.${country.code}.name`) })}
+            aria-label={t('experience.selectCountry', {
+              country: t(`countries.${country.code}.name`),
+            })}
+            aria-pressed={selected?.code === country.code}
+            onClick={() => setSelected(country)}
+            onMouseEnter={() => setSelected(country)}
+            onFocus={() => setSelected(country)}
           >
             <span />
             <b>{country.code}</b>
-          </Link>
+          </button>
         ))}
         <div className="map-foot">
           <span className="status-dot" />
@@ -43,6 +51,21 @@ export default function Region({ language }) {
         </div>
       </div>
       <div className="country-list">
+        <div className="map-selection" aria-live="polite">
+          {selected ? (
+            <>
+              <span className="eyebrow">{t('region.selected')}</span>
+              <strong>{t(`countries.${selected.code}.name`)}</strong>
+              <span>{t(`countries.${selected.code}.city`)}</span>
+              <Link to={routePath(language, selected)} className="map-selection-link">
+                {t('experience.visitCountry', { country: t(`countries.${selected.code}.name`) })}{' '}
+                <Arrow diagonal />
+              </Link>
+            </>
+          ) : (
+            <p>{t('experience.mapHint')}</p>
+          )}
+        </div>
         {countries.map((country, index) => (
           <Link
             key={country.code}
